@@ -10,13 +10,18 @@ These skills are generic. If your team has its own project plugin (its QA setup,
 
 ## Install
 
+**Claude Cowork, or chat on claude.ai and the desktop app**
+1. Open **Customize → Plugins → Add → Add marketplace**.
+2. Enter `joelchoong/qa-skills` (or `https://github.com/joelchoong/qa-skills`).
+3. Install **qa-workflow**.
+
+The repo is public, so no GitHub account is needed. On a Team or Enterprise account, your admin may need to allow this marketplace first.
+
 **Claude Code**
 ```
 /plugin marketplace add joelchoong/qa-skills
 /plugin install qa-workflow@joelchoong-qa-skills
 ```
-
-**Claude desktop (Cowork):** add this repo as a plugin marketplace in the plugin settings, then install `qa-workflow`.
 
 ## Updates
 
