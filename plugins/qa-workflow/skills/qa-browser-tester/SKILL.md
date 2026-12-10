@@ -10,6 +10,7 @@ Drives a real browser through a page or flow, checks what it should do against w
 ## 1. Before testing
 
 1. Get the target: URL (or repo and route), what the page or flow should do, and the account or data to use. If the expected behaviour isn't written down, ask for it or the ticket. Don't invent expectations.
+   Also get **how to reach the starting state**: any login, and every choice or entry needed before the page under test (the plan's Setup 0, when there is a plan). If it isn't written down, ask. Don't guess the path.
 2. Decide the mode:
    - **Read-only** (default): open, look, scroll, click through, read. Nothing that creates, edits or deletes a record, sends a message, pays or submits a real person's details.
    - **Interactive**: only when the user says so, and only on staging, a demo repo, a throwaway account, or a live link the user gives for a walkthrough (then only up to the agreed stop point).
@@ -51,6 +52,7 @@ One screenshot per step, named `NN-<step>-<what>.jpg` (e.g. `03-checkout-error-m
 
 ## 5. Stop and ask (never decide alone)
 
+- **Logins and gates before the page under test**: a login, 2FA, captcha, or a selector, form or extra screen the plan didn't cover. Stop, screenshot it, and ask the user what to do to reach the intended state. The user does logins, 2FA and captchas themselves in the browser; never type a password. Then carry on, and record the steps in the plan's Setup 0 (or the log) for next time.
 - **Declarations or consents** on someone's behalf: screenshot the blocker, then ask the user to tick it themselves or to skip it.
 - **Personal details**: if a page shows a real person's name, IC, phone, email or address, stop. Don't edit it or paste it in chat. Ask whether it is demo data.
 - **Anything that submits, sends, pays or creates an account.**

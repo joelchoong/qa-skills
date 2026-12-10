@@ -18,6 +18,7 @@ This is the **plan step** of QA. Use it on its own when only a plan is wanted, o
 
 - **Required:** a feature description, spec, ticket or user story.
 - **Helpful:** acceptance criteria, the design (e.g. Figma frames), the code (repo and branch), who uses it, platforms (web, iOS, Android), anything out of scope, and a domain skill for the product if one is installed (it adds its own checks).
+- **Starting point:** how a tester reaches the page or state under test: login and account type, and every choice or entry needed first. If it isn't known, ask; don't guess. Anything still unknown goes under Open questions.
 - Missing acceptance criteria: say so, write the plan against what the feature promises, and list the criteria you assumed as **A1, A2, ...** (never AC numbers, which belong to the spec). Ask the person to confirm them at the gate.
 - Unknown limits (sizes, counts, times): use placeholders such as `<MAX_SIZE>`, never a guessed number.
 
@@ -26,10 +27,10 @@ This is the **plan step** of QA. Use it on its own when only a plan is wanted, o
 1. **Read the feature and restate it** in one or two lines: who does what, and what should happen.
 2. **List the acceptance criteria:** given ones as AC1, AC2, ...; assumed ones as A1, A2, ...
 3. **If a design or code is available, compare them with the spec**: one row per AC with what the design shows (frame) and what the code does (`file:line`), and whether they are Same, Differ (say which pair), Missing, Only in design / code, or n/a. Each mismatch becomes a Source gap test and an open question. Don't decide which side is right.
-4. **Write the main scenarios:** the normal paths a user takes, one per scenario, each with steps and the expected result.
+4. **Write Setup 0, then the main scenarios.** Setup 0 is how to get to the starting page: login, choices and entries, one action per step, with fake test data. Steps only the user can do (login, 2FA, captcha) are marked **You do this**. Then the normal paths a user takes, one per scenario, each starting from Setup 0, with steps and the expected result.
 5. **Find edge cases** with the categories in the Reference below, plus any domain skill's checks. Keep only the ones that are plausible for this feature.
 6. **Label every test** (table below) and give it the label's ID prefix.
-7. **Stop and review (the gate).** Show the source check (if any) and the tests as a short table grouped by label (about 15 rows at most; group similar edge cases into one row) with a recommendation per row: *keep*, *drop* or *ask*. Ask the person to approve, drop or add before writing the final plan. Don't skip this: a model can't tell which edge cases the business actually cares about.
+7. **Stop and review (the gate).** Show Setup 0 first and ask the person to confirm it reaches the right page ("anything to log in to, choose or fill in first?"). Then show the source check (if any) and the tests as a short table grouped by label (about 15 rows at most; group similar edge cases into one row) with a recommendation per row: *keep*, *drop* or *ask*. Ask the person to approve, drop or add before writing the final plan. Don't skip this: a model can't tell which edge cases the business actually cares about.
 8. **Check coverage:** map every AC (and A-criterion) to at least one test. An AC with no test is a gap; a test with no AC is either an edge case or a missing AC, so say which under the Coverage table.
 9. **Write the final test plan** in the format below, using only the approved items. **One expected result per test:** if the rule behind it is unknown, write "Blocked: see Open question N" instead of listing possible outcomes.
 
@@ -65,7 +66,12 @@ This is the **plan step** of QA. Use it on its own when only a plan is wanted, o
 | M1 | Main flow | ... | High |
 
 ## Setups (steps several tests share, written once)
-**Setup A: <name>**
+**Setup 0: Get to the starting page**
+1. Open <URL>.
+2. Log in with the <type> test account. **You do this**
+3. Select **<option>** ...
+
+**Setup A: <name>** (starts from Setup 0)
 1. ...
 
 ## Tests
@@ -74,7 +80,7 @@ This is the **plan step** of QA. Use it on its own when only a plan is wanted, o
 **Covers:** AC1 · **Checks:** spec (+ design / code)
 
 **Steps**
-1. Do Setup A.
+1. Do Setup 0, then Setup A.
 2. <one action, starting with a verb; on-screen names in bold>
 
 **Expected result**

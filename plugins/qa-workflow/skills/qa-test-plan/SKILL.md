@@ -19,7 +19,7 @@ Skills it uses:
 - `qa-browser-tester` runs the plan in the browser (browser handling, screenshots, stop-and-ask, redaction).
 - The project's **domain skill**, if it has one (named in its QA setup), adds expert checks for that product.
 
-Plan-only requests can stop after step 4.
+**Plan first, always.** Steps 1–4 come before any browser work. Don't open the URL to explore or start testing until the plan, including how to reach the starting page (Setup 0), is approved, unless the user says to skip approval. Plan-only requests can stop after step 4.
 
 ## 1. Get the inputs
 
@@ -29,6 +29,7 @@ Read the project's QA setup first. Then ask once (AskUserQuestion) only for what
 - **Figma**: if the project has a Figma design, its QA setup names the project skill that reads it (a company's Figma belongs to that company, so this generic skill never opens it directly). Use that skill to get the frames for this feature: name, node link, screenshot. Read-only: never edit a design. No design, or no project skill for it → the Figma column is "n/a: no design".
 - **Code**: the repo and branch (from the QA setup, or ask). With no code access, the Code column is "n/a: no code access" and the comparison is Jira vs browser.
 - **URL**: where to run it (staging, live, local), and the test data or account. Never real customer data.
+- **Getting to the starting page**: what has to happen between opening the URL and the page or state under test. Ask; don't guess. Does it need a login (which test account; the user logs in themselves, Claude never types a password), a choice or form first (e.g. pick a product, plan or region, enter sample details), a particular record, cart or feature flag, or a language or region setting? If the user doesn't know yet, write down what is known and make the rest an open question at the approval gate.
 - **Domain skill**: the one the QA setup names, if any.
 - **Mode**: plan only, plan + run (default), before/after (a baseline run on the current build before the ticket is built, then the same tests again once it ships), or **retest** (only the failed and blocked tests from the last run, after a fix).
 
@@ -52,16 +53,25 @@ Follow `nexus-qa-testing` (main scenarios, edge cases, labels, coverage), with t
 - Every test has a **label** and an ID with the label's prefix: M Main flow, V Validation, C Calculation, E Edge case, G Source gap, U UI and copy, D Device, R Regression.
 - Add the **domain skill's checks** as tests, if the project has one.
 - Each test lists **which source it checks**: Jira AC, Figma frame, code `file:line`, or several. Give UI and copy tests their Figma frame.
+- Start the plan with **Setup 0: Get to the starting page**: from opening the URL to the page or state under test. One action per step: the login, every selection and every entry, with the fake test data to use. Mark steps only the user can do (login, 2FA, captcha) **You do this**. Every test begins with "Do Setup 0." (or a later setup built on it). If the URL opens the page directly, Setup 0 is one step: "Open <URL>."
 
 Write the plan in the **readable test format** (section 8), so someone who isn't a QA tester understands each test at a glance. The plan's tests become the results rows.
 
 ## 4. Approval gate
 
-Show the source check table and the plan table (grouped by label). Ask the user to approve, drop or add. Save the approved plan as `plan.md` in the run folder (section 7). Stop here in plan-only mode, or when no URL was given yet: say the plan is ready and ask for the URL. **When the URL comes later, carry on from step 5** with the saved `plan.md`; don't re-plan, and ask for approval again only if the plan changed (e.g. the ticket or design was updated since).
+Show **Setup 0** first and ask the user to confirm it reaches the right page: "Is this how to get to <page>? Anything to log in to, choose or fill in first?" Then show the source check table and the plan table (grouped by label). Ask the user to approve, drop or add. Don't run until Setup 0 and the plan are both approved. Save the approved plan as `plan.md` in the run folder (section 7). Stop here in plan-only mode, or when no URL was given yet: say the plan is ready and ask for the URL. **When the URL comes later, carry on from step 5** with the saved `plan.md`; don't re-plan, and ask for approval again only if the plan changed (e.g. the ticket or design was updated since).
 
 ## 5. Run the plan on the URL
 
-Use `qa-browser-tester` and the domain skill. Run **in plan order, one test ID at a time**:
+Use `qa-browser-tester` and the domain skill.
+
+**First, reach the starting page with Setup 0.**
+- For a **You do this** step (login, 2FA, captcha): open the page, say exactly what is needed, and wait until the user says it's done. Never type a password.
+- If the page doesn't match what Setup 0 expects (a login wall, a selector or form, a redirect, an extra screen, a cookie or region prompt it didn't mention), **stop and ask the user what to do to reach the intended state**. Screenshot it and say what you see. Don't click through by guessing.
+- Add the user's answer to Setup 0 in `plan.md` and note it in `log.md`, so later runs and retests reuse it without asking again.
+- If the starting page can't be reached, mark the tests that depend on it **Blocked** with the reason and ask how to proceed.
+
+Then run **in plan order, one test ID at a time**:
 
 1. Announce the test in the log and in a short chat progress line, e.g. `C2 · Calculation · Discount stacking`.
 2. Do the steps. Save screenshots named by test ID: `C2-discount-stacked.jpg` (more than one: `C2a-`, `C2b-`).
@@ -109,7 +119,7 @@ It holds `jira.md` (the ticket as pasted or read), `plan.md`, `log.md`, `results
 
 **Runs are numbered, not overwritten.** Each run of the same plan is run 01, 02, 03… (screenshots prefixed `R01-`, `R02-`; before/after keeps its `BEFORE-` / `AFTER-` prefixes). `results.xlsx` keeps one results tab per run with the same test IDs, so a test can be followed from Fail to Pass. A **retest** run repeats only the failed and blocked tests from the last run, the same way, and copies the rest forward marked "not retested". `log.md` has:
 
-1. **Header**: ticket, URL, environment, date and time (MYT), device, test data, Figma file and frames or "no design", code branch or "no code access", domain skill.
+1. **Header**: ticket, URL, environment, how the starting page was reached (Setup 0, and any changes made during the run), date and time (MYT), device, test data, Figma file and frames or "no design", code branch or "no code access", domain skill.
 2. **Source check table** (section 2).
 3. **Results in the detailed table, grouped by label**, one heading per label (`### M · Main flow`, `### C · Calculation`, …):
 
@@ -141,7 +151,7 @@ One format for the plan, the log and the Excel, written for someone who isn't a 
 **Plan and log: an overview, then one card per test.**
 
 1. **Overview table** at the top, one line per test: ID | Label | What it checks | Priority (and Result, in the log).
-2. **Setups**: steps that several tests share (e.g. getting to the add-ons page) are written once as a numbered setup, "Setup A: …", and tests start with "Do Setup A." instead of repeating them.
+2. **Setups**: always **Setup 0: Get to the starting page** first (section 3). Then other steps that several tests share (e.g. getting to the add-ons page) are written once as a numbered setup, "Setup A: …", and tests start with "Do Setup A." instead of repeating them.
 3. **One card per test**, grouped under a heading per label:
 
 ```markdown
@@ -183,6 +193,7 @@ One format for the plan, the log and the Excel, written for someone who isn't a 
 
 - Read Jira, Figma and code; never write to any of them without the user's OK.
 - Don't decide which source is right when they disagree; report it.
-- Plan approval before running, unless the user says to skip it.
+- Plan first: no browser work until the plan and Setup 0 are approved, unless the user says to skip approval.
+- Never guess the way to the starting page. If a login, choice or extra screen is in the way and Setup 0 doesn't cover it, stop and ask.
 - All `qa-browser-tester` rules apply: read-only by default, never real customer data, never pay, redact, nothing leaves without OK.
 - Generic skill: never name a project's own skills or facts here; they belong in the project's QA setup and domain skill.
