@@ -1,0 +1,7 @@
+{
+  "name": "qa-workflow",
+  "version": "0.1.0",
+  "description": "QA from a Jira card and a link: a readable, labelled test plan you approve, a step-by-step browser run with screenshots, and results that compare the ticket, the design and the browser. Includes a flowchart skill.",
+  "author": { "name": "Joel Choong" },
+  "keywords": ["qa", "testing", "test plan", "browser testing", "flowchart"]
+}
