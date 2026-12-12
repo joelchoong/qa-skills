@@ -51,7 +51,8 @@ Read the project's QA setup first. Then ask once (AskUserQuestion) only for what
 Follow `nexus-qa-testing` (main scenarios, edge cases, labels, coverage), with these additions:
 
 - Every test has a **label** and an ID with the label's prefix: M Main flow, V Validation, C Calculation, E Edge case, G Source gap, U UI and copy, D Device, R Regression.
-- Add the **domain skill's checks** as tests, if the project has one.
+- **Sweep the QA checklist** (`nexus-qa-testing`, `references/qa-checklist.md`): every input field gets a data-driven validation test, every positive test a negative partner, combined rules a decision table, and the plan says which checklist sections were checked and don't apply.
+- Add the **domain skill's checks** as tests, if the project has one (its field formats and limits feed the validation tests).
 - Each test lists **which source it checks**: Jira AC, Figma frame, code `file:line`, or several. Give UI and copy tests their Figma frame.
 - Start the plan with **Setup 0: Get to the starting page**: from opening the URL to the page or state under test. One action per step: the login, every selection and every entry, with the fake test data to use. Mark steps only the user can do (login, 2FA, captcha) **You do this**. Every test begins with "Do Setup 0." (or a later setup built on it). If the URL opens the page directly, Setup 0 is one step: "Open <URL>."
 
@@ -76,9 +77,10 @@ Then run **in plan order, one test ID at a time**:
 1. Announce the test in the log and in a short chat progress line, e.g. `C2 · Calculation · Discount stacking`.
 2. Do the steps. Save screenshots named by test ID: `C2-discount-stacked.jpg` (more than one: `C2a-`, `C2b-`).
 3. Record what the browser showed, in exact figures and text. For a test with a Figma frame, capture the browser at the same state and width as the frame and note every difference: copy, layout, colour, states, missing or extra elements.
-4. Follow all stop-and-ask rules (declarations, personal details, submit, payment) and redact before saving.
-5. A test that can't be run is **Blocked** with the reason; carry on with the next test.
-6. **Log as you go, so a run can resume.** After each test, write its row to `log.md` straight away (ID, result, evidence files). If the run stops (computer asleep, connection dropped, session ended), "continue the run" reads `log.md`, finds the last finished test ID and carries on with the next one in the same run number. Don't redo finished tests.
+4. For a **validation test**, try each input row in turn: type it, leave the field (Tab), then submit. Record the exact message, where and when it showed, and whether it cleared once fixed. Check the field's limits in the page (`maxlength`, `type`, `inputmode`, `required`) with `read_page` or JavaScript and note them. Never force past the page's own checks (e.g. re-enabling a disabled button) on live; on a test environment only with the user's OK.
+5. Follow all stop-and-ask rules (declarations, personal details, submit, payment) and redact before saving.
+6. A test that can't be run is **Blocked** with the reason; carry on with the next test.
+7. **Log as you go, so a run can resume.** After each test, write its row to `log.md` straight away (ID, result, evidence files). If the run stops (computer asleep, connection dropped, session ended), "continue the run" reads `log.md`, finds the last finished test ID and carries on with the next one in the same run number. Don't redo finished tests.
 
 ### Before/after evidence
 
@@ -139,7 +141,7 @@ It holds `jira.md` (the ticket as pasted or read), `plan.md`, `log.md`, `results
      Use the project's images if its QA setup names them; otherwise the two images in this plugin's `assets` folder (`qa-check-overview.png`, `qa-run-workflow.png`).
 
 4. **Summary**: counts per verdict and per label; the Fails ranked by severity (blocks the flow, wrong but usable, cosmetic); the Check Jira, Check spec and Spec gap questions for the PM or designer.
-5. **Not covered**: what this run didn't test, always including the standing gaps unless they were checked: real iPhone Safari and Android Chrome (only browser widths were emulated), accessibility (screen reader, keyboard, contrast), tracking and analytics events, page speed. Add anything else skipped or blocked. Show the same list on the Read me tab.
+5. **Not covered**: what this run didn't test, always including the standing gaps unless they were checked: real iPhone Safari and Android Chrome (only browser widths were emulated), accessibility (screen reader, keyboard, contrast), tracking and analytics events, page speed, server-side validation (only the browser's checks were tried), security beyond the basic checks, load. Add anything else skipped or blocked. Show the same list on the Read me tab.
 6. Anything extra the domain skill adds (e.g. a comparison block).
 
 In chat: short summary, the Fails and questions that matter, and the folder. Offer the project's ticket-writing skill for each new bug (one ticket per bug, citing the test ID and screenshot). Don't file or comment on Jira without the user's OK.
@@ -187,6 +189,7 @@ One format for the plan, the log and the Excel, written for someone who isn't a 
 **Excel (`results.xlsx`), one workbook per ticket:**
 - Tabs in this order: **Read me**, **Test cases** (the approved plan, results empty), **Results · R01** (one tab per run), **Evidence**, **Open questions**. No separate test-cases file.
 - Results columns: Test No. | Label | What it checks | Steps | Expected result | Actual result | Pass / Fail | Remarks | Evidence | Date | Tested by. Add **Figma shows**, **Code does** or **Before** only when the run uses them; when they're n/a, say so once on the Read me tab instead of a column of "n/a".
+- Validation tests (data-driven): the Expected cell has one line per input row, "1. (empty) → <message>", and the Actual cell the same numbers with ✓ / ✗.
 - Steps, Expected and Actual cells: one numbered line per step or point (line breaks inside the cell), wrapped, rows tall enough to show every line, steady column widths (about Steps 50, Expected 40, Actual 45 characters).
 
 ## Rules

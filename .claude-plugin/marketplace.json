@@ -11,7 +11,7 @@
       "name": "qa-workflow",
       "source": "./plugins/qa-workflow",
       "description": "Generic QA: labelled test plan you approve, step-by-step browser run with screenshots, results comparing ticket, design and browser. Plus a flowchart skill.",
-      "version": "0.2.0"
+      "version": "0.3.0"
     }
   ]
 }

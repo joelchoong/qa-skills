@@ -28,9 +28,12 @@ This is the **plan step** of QA. Use it on its own when only a plan is wanted, o
 2. **List the acceptance criteria:** given ones as AC1, AC2, ...; assumed ones as A1, A2, ...
 3. **If a design or code is available, compare them with the spec**: one row per AC with what the design shows (frame) and what the code does (`file:line`), and whether they are Same, Differ (say which pair), Missing, Only in design / code, or n/a. Each mismatch becomes a Source gap test and an open question. Don't decide which side is right.
 4. **Write Setup 0, then the main scenarios.** Setup 0 is how to get to the starting page: login, choices and entries, one action per step, with fake test data. Steps only the user can do (login, 2FA, captcha) are marked **You do this**. Then the normal paths a user takes, one per scenario, each starting from Setup 0, with steps and the expected result.
-5. **Find edge cases** with the categories in the Reference below, plus any domain skill's checks. Keep only the ones that are plausible for this feature.
+5. **Sweep the QA checklist** in `references/qa-checklist.md` (test design techniques, input validation, validation behaviour, navigation and session, screen states, UI and copy, devices, accessibility, security basics, data, regression), plus any domain skill's checks. For each section decide whether it applies; turn what applies into tests and note the rest as "Checked, not applicable". Keep only what is plausible for this feature, never the whole list.
+   - **Every input field gets validation coverage**: required, length, format, characters, boundaries, and how the error shows and clears. Use equivalence classes and boundary values to pick a few inputs, not every possible one. One data-driven V test per field (or group of similar fields).
+   - **Every positive test has at least one negative partner** (the same action with bad input, wrong state or no permission).
+   - **Rules that combine** get a decision table; **flows with states** get a state-transition test, including one move that must not be allowed.
 6. **Label every test** (table below) and give it the label's ID prefix.
-7. **Stop and review (the gate).** Show Setup 0 first and ask the person to confirm it reaches the right page ("anything to log in to, choose or fill in first?"). Then show the source check (if any) and the tests as a short table grouped by label (about 15 rows at most; group similar edge cases into one row) with a recommendation per row: *keep*, *drop* or *ask*. Ask the person to approve, drop or add before writing the final plan. Don't skip this: a model can't tell which edge cases the business actually cares about.
+7. **Stop and review (the gate).** Show Setup 0 first and ask the person to confirm it reaches the right page ("anything to log in to, choose or fill in first?"). Then show the source check (if any), one line of checklist sections **checked, not applicable**, and the tests as a short table grouped by label (about 15 rows at most; group similar edge cases into one row) with a recommendation per row: *keep*, *drop* or *ask*. Ask the person to approve, drop or add before writing the final plan. Don't skip this: a model can't tell which edge cases the business actually cares about.
 8. **Check coverage:** map every AC (and A-criterion) to at least one test. An AC with no test is a gap; a test with no AC is either an edge case or a missing AC, so say which under the Coverage table.
 9. **Write the final test plan** in the format below, using only the approved items. **One expected result per test:** if the rule behind it is unknown, write "Blocked: see Open question N" instead of listing possible outcomes.
 
@@ -39,7 +42,7 @@ This is the **plan step** of QA. Use it on its own when only a plan is wanted, o
 | Label | Prefix | Tests |
 |---|---|---|
 | Main flow | M | The normal path for each AC |
-| Validation | V | Required fields, formats, error messages and when they show |
+| Validation | V | Per field: required, length, format, characters, boundaries; when errors show, their wording, clearing, and that invalid input can't be submitted |
 | Calculation | C | Prices, totals, discounts, tax; recalculated by hand |
 | Edge case | E | Boundaries, states, repetition, failure, time |
 | Source gap | G | Where the spec, the design and the code disagree, or one is missing |
@@ -95,7 +98,31 @@ This is the **plan step** of QA. Use it on its own when only a plan is wanted, o
 - ...
 ```
 
-**Checks** says which source the test verifies: spec, design, code, or several. UI and copy tests name their design frame. Priority: **High** = blocks release if it fails; **Medium** = fix before or soon after release; **Low** = nice to check.
+**Checks** says which source the test verifies: spec, design, code, or several. UI and copy tests name their design frame. Priority comes from risk (how bad if it breaks × how likely or how often used): **High** = blocks release if it fails (say why); **Medium** = fix before or soon after release; **Low** = nice to check.
+
+**Validation tests are data-driven:** one card per field, the steps once, then a table of inputs. Every row is one checkable point; the log adds an Actual column with ✓ / ✗.
+
+```markdown
+### V1 · Validation · High
+**What it checks:** The phone number field accepts only a valid mobile number and explains what's wrong.
+**Covers:** AC2 · **Checks:** spec + design
+
+**Steps**
+1. Do Setup 0.
+2. Type each value below into **Phone number**, then press Tab to leave the field.
+3. Tap **Continue**.
+
+**Expected result**
+| # | Input | Expected |
+|---|---|---|
+| 1 | (empty) | "<required message>" under the field; **Continue** doesn't move on |
+| 2 | `<MIN_LEN>-1` digits | "<format message>" |
+| 3 | letters `abc` | Letters can't be typed, or "<format message>" |
+| 4 | valid fake number | No error; **Continue** moves on |
+| 5 | fix row 2's value | Error clears without reloading |
+```
+
+Unknown messages and limits stay placeholders and go to Open questions.
 
 When a test-run workflow runs the plan, it adds the columns **Spec says / Design shows / Code does / Browser shows / Verdict / Evidence** to the same IDs.
 
@@ -105,7 +132,9 @@ When a test-run workflow runs the plan, it adds the columns **Spec says / Design
 - Every test has a label and an ID with that label's prefix.
 - Steps a new tester could follow without asking anything; expected results that can be checked (no "works correctly").
 - **Readable by someone who isn't a tester:** one card per test, never a table cell crammed with steps. One action per step, each on its own line, starting with a verb. Expected results as numbered points, one per line, in plain words; AC codes only in Covers, never in the wording.
-- Edge cases specific to this feature, not a generic checklist pasted in.
+- Edge cases specific to this feature, not a generic checklist pasted in. The checklist sweep is shown as "checked, not applicable", not as padding tests.
+- Every input field has validation coverage, and every positive test has a negative partner.
+- Each test checks one thing and doesn't depend on another test having run (it starts from a setup).
 
 ## Never
 
@@ -127,6 +156,8 @@ End every run with this, filled in with counts and named exceptions (don't copy 
 
 ## Reference: edge-case categories
 
+Quick prompts. The full sweep, with test design techniques and per-field validation inputs, is in `references/qa-checklist.md`.
+
 | Category | Ask | Examples |
 |---|---|---|
 | **Inputs** | What if the input is empty, too long, the wrong type, or has odd characters? | Blank title; 500-character name; emoji; leading spaces; pasted rich text |
@@ -139,3 +170,7 @@ End every run with this, filled in with counts and named exceptions (don't copy 
 | **Failure** | What if something it depends on fails? | Save fails halfway; notification service down; timeout |
 | **Scale** | What if there are many of them? | 1,000 items; long lists; many people at once |
 | **Accessibility** | Can everyone use it? | Keyboard only; screen reader labels; colour not the only signal |
+| **Navigation** | What if the user goes back, refreshes or opens a link directly? | Back mid-flow; refresh on step 3; expired link |
+| **Screen states** | Is every state designed and shown? | Loading; empty; error with retry; success |
+| **Security basics** | Can data leak or be reached by the wrong person? | ID in the URL changed; `<script>` typed in a name; personal data unmasked |
+| **Data** | Is what was entered what gets saved and shown later? | Summary page; confirmation email; PDF |

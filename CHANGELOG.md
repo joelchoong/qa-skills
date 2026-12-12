@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.0 (12 Dec 2026)
+- QA checklist sweep (test design techniques, per-field validation, navigation, states, accessibility and security basics); data-driven validation tests; negative partner for each positive test.
+
 ## 0.2.0 (10 Dec 2026)
 - Plan first, always: no browser work until the test plan is approved.
 - Every plan starts with **Setup 0: Get to the starting page** (login, choices and entries before the page under test), confirmed at the approval gate.
